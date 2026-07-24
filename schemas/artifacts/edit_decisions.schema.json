@@ -4,7 +4,7 @@
   "title": "Edit Decisions",
   "description": "Editorial decisions produced by the Edit Agent.",
   "type": "object",
-  "required": ["version", "cuts", "render_runtime"],
+  "required": ["version", "render_runtime"],
   "properties": {
     "version": { "type": "string", "const": "1.0" },
     "cuts": {
@@ -191,7 +191,7 @@
     },
     "renderer_family": {
       "type": "string",
-      "enum": ["explainer-data", "explainer-teacher", "cinematic-trailer", "documentary-montage", "product-reveal", "screen-demo", "presenter", "animation-first"],
+      "enum": ["explainer-data", "explainer-teacher", "cinematic-trailer", "documentary-montage", "product-proof", "product-reveal", "screen-demo", "presenter", "animation-first"],
       "description": "Locked at proposal stage — creative grammar for this deliverable. Preserved from proposal_packet; edit MUST NOT change without a logged decision."
     },
     "render_runtime": {
@@ -202,7 +202,11 @@
     "composition_mode": {
       "type": "string",
       "enum": ["templated", "atelier"],
-      "description": "Locked at proposal — HOW the composition is built. Edit MUST carry forward unchanged. 'atelier' routes video_compose to _render_via_atelier (no cut-schema, no stock registry); requires `bespoke` block below."
+      "description": "Locked at proposal — HOW the composition is built. Edit MUST carry forward unchanged. 'atelier' routes video_compose to _render_via_atelier when no direct remotion_props are supplied; product-proof direct-props compositions may keep atelier while using a registered Remotion composition."
+    },
+    "remotion_props": {
+      "type": "object",
+      "description": "Direct props for a registered Remotion composition such as ProductProofVertical. When present with render_runtime='remotion', video_compose renders the mapped renderer_family composition without requiring cuts[]."
     },
     "bespoke": {
       "type": "object",
