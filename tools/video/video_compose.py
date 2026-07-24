@@ -693,7 +693,7 @@ class VideoCompose(BaseTool):
         "cinematic-trailer": "CinematicRenderer",
         "documentary-montage": "CinematicRenderer",
         "product-proof": "ProductProofVertical",
-        "product-reveal": "ProductProofVertical",
+        "product-reveal": "Explainer",
         "screen-demo": "Explainer",
         "presenter": "TalkingHead",
         "animation-first": "Explainer",
