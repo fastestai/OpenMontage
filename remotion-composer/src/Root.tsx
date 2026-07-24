@@ -17,10 +17,11 @@ import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
 import { CollageBurst, CollageBurstProps } from "./CollageBurst";
 import { LyricOverlay, LyricOverlayProps } from "./LyricOverlay";
 import {
-  MaibeiProofVideo,
-  MaibeiProofVideoProps,
+  ProductProofVertical,
+  ProductProofVideoProps,
   defaultMaibeiProofVideoProps,
-} from "./MaibeiProofVideo";
+  defaultProductProofVideoProps,
+} from "./ProductProofVertical";
 
 // ---------------------------------------------------------------------------
 // Theme System — prevents every video from looking like dark fintech
@@ -302,13 +303,22 @@ export const Root: React.FC = () => {
         } as LyricOverlayProps}
       />
       <Composition
-        id="MaibeiProofVertical"
-        component={MaibeiProofVideo}
+        id="ProductProofVertical"
+        component={ProductProofVertical}
         durationInFrames={30 * 48}
         fps={30}
         width={1080}
         height={1920}
-        defaultProps={defaultMaibeiProofVideoProps as MaibeiProofVideoProps}
+        defaultProps={defaultProductProofVideoProps as ProductProofVideoProps}
+      />
+      <Composition
+        id="MaibeiProofVertical"
+        component={ProductProofVertical}
+        durationInFrames={30 * 48}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={defaultMaibeiProofVideoProps as ProductProofVideoProps}
       />
       <Composition
         id="EndTag"

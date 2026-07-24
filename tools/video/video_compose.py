@@ -686,13 +686,14 @@ class VideoCompose(BaseTool):
     # Each family MUST map to a distinct composition — collapsing defeats visual grammar.
     # Maps renderer_family → Remotion composition ID.
     # Only compositions registered in remotion-composer/src/Root.tsx are valid.
-    # Current compositions: Explainer, CinematicRenderer, TalkingHead
+    # Current compositions: Explainer, CinematicRenderer, TalkingHead, ProductProofVertical
     RENDERER_FAMILY_MAP = {
         "explainer-data": "Explainer",
         "explainer-teacher": "Explainer",
         "cinematic-trailer": "CinematicRenderer",
         "documentary-montage": "CinematicRenderer",
-        "product-reveal": "Explainer",
+        "product-proof": "ProductProofVertical",
+        "product-reveal": "ProductProofVertical",
         "screen-demo": "Explainer",
         "presenter": "TalkingHead",
         "animation-first": "Explainer",
@@ -1353,8 +1354,12 @@ class VideoCompose(BaseTool):
             edit_decisions.get("composition_mode") == "atelier"
             or edit_decisions.get("renderer_family") == "bespoke"
         )
-        if render_runtime == "remotion" and remotion_atelier_requested:
+        has_direct_remotion_props = bool(edit_decisions.get("remotion_props") or edit_decisions.get("props"))
+        if render_runtime == "remotion" and remotion_atelier_requested and not has_direct_remotion_props:
             return self._render_via_atelier(inputs, edit_decisions)
+
+        if render_runtime == "remotion" and has_direct_remotion_props:
+            return self._remotion_render(dict(inputs, edit_decisions=edit_decisions))
 
         if not asset_manifest:
             return ToolResult(success=False, error="asset_manifest required for render")
@@ -1697,8 +1702,15 @@ class VideoCompose(BaseTool):
         # Absolutise so the CLI can resolve the output regardless of cwd.
         output_path = output_path.resolve()
 
-        # Deep-copy props so we don't mutate the original
-        props = json.loads(json.dumps(composition_data))
+        # Deep-copy props so we don't mutate the original. Product-proof and
+        # other purpose-built compositions may pass direct component props via
+        # edit_decisions.remotion_props instead of the stock cuts[] structure.
+        props_source = (
+            composition_data.get("remotion_props")
+            or composition_data.get("props")
+            or composition_data
+        )
+        props = json.loads(json.dumps(props_source))
 
         # Convert absolute file paths to file:// URIs for Remotion's
         # Img and OffthreadVideo components
@@ -1709,6 +1721,19 @@ class VideoCompose(BaseTool):
                 if resolved.exists():
                     posix = resolved.as_posix()
                     cut["source"] = f"file:///{posix}" if not posix.startswith("/") else f"file://{posix}"
+
+        def local_paths_to_file_urls(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {key: local_paths_to_file_urls(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [local_paths_to_file_urls(item) for item in value]
+            if isinstance(value, str) and not value.startswith(("http://", "https://", "file://")):
+                path = Path(value)
+                if path.is_absolute() and path.exists():
+                    return f"file://{path.as_posix()}"
+            return value
+
+        props = local_paths_to_file_urls(props)
 
         # Build a custom themeConfig from the playbook's actual colors.
         # This ensures every video gets a unique visual identity derived
